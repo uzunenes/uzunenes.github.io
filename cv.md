@@ -6,7 +6,7 @@ permalink: /cv/
 
 **Senior Software Architect** · Istanbul, Türkiye · Open to relocation worldwide
 
-[Download PDF](/assets/enes-uzun-cv.pdf) · updated 12 Oct 2026
+[Download PDF](/assets/enes-uzun-cv.pdf) · updated 29 Nov 2026
 
 ## Summary
 
@@ -36,6 +36,11 @@ Senior software architect at Ford Otosan (Ford Motor Company joint venture) with
 - Developed the image-analysis software of KE-BOT, a robotic system for FUE hair transplantation (C++, OpenCV).
 
 ## Open source
+
+### edge-tts
+*[PR #515](https://github.com/rany2/edge-tts/pull/515), merged on master* · Nov 2026
+
+- Fixed an indefinite WebSocket read hang where `receive_timeout` only bounded the HTTP upgrade handshake on aiohttp 3.10+. Passed the timeout to `ws_connect()` (`ClientWSTimeout` on 3.11+, `receive_timeout=` on 3.8–3.10), verified across aiohttp 3.9–3.14 ([write-up](https://uzunenes.com/2026/11/29/edge-tts-websocket-receive-timeout.html)).
 
 ### Hugging Face TRL
 *[Issue #7449](https://github.com/huggingface/trl/issues/7449); fix merged as [PR #7463](https://github.com/huggingface/trl/pull/7463)* · Sep – Oct 2026
