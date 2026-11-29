@@ -38,7 +38,7 @@ Senior software architect at Ford Otosan (Ford Motor Company joint venture) with
 ## Open source
 
 ### edge-tts
-*[PR #515](https://github.com/rany2/edge-tts/pull/515), merged on master* · Nov 2026
+*[PR #515](https://github.com/rany2/edge-tts/pull/515), merged in release 7.4.0* · Nov 2026
 
 - Fixed an indefinite WebSocket read hang where `receive_timeout` only bounded the HTTP upgrade handshake on aiohttp 3.10+. Passed the timeout to `ws_connect()` (`ClientWSTimeout` on 3.11+, `receive_timeout=` on 3.8–3.10), verified across aiohttp 3.9–3.14 ([write-up](https://uzunenes.com/2026/11/29/edge-tts-websocket-receive-timeout.html)).
 

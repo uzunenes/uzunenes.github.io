@@ -2,11 +2,11 @@
 layout: post
 title: "Fixing an indefinite WebSocket read hang in edge-tts"
 date: 2026-11-29
-description: "In edge-tts 7.3.1 and earlier, receive_timeout only set sock_read on the aiohttp session. Since aiohttp 3.10, ws_connect() clears that read timeout after the WebSocket upgrade, so a silent server hung stream() and save() forever. Fixed in rany2/edge-tts#515."
+description: "In edge-tts 7.3.1 and earlier, receive_timeout only set sock_read on the aiohttp session. Since aiohttp 3.10, ws_connect() clears that read timeout after the WebSocket upgrade, so a silent server hung stream() and save() forever. Fixed in rany2/edge-tts#515, released in 7.4.0."
 tags: [edge-tts, aiohttp, websockets, python]
 ---
 
-On 2026-11-29 `rany2/edge-tts` merged [PR #515](https://github.com/rany2/edge-tts/pull/515) into `master` (commit [`4e17d767`](https://github.com/rany2/edge-tts/commit/4e17d767ccf34d90e34db9b6a1aa7ac6c49b38b0)), to ship in the next release after 7.3.1. It fixes a bug we hit when a batch job using `edge-tts` stayed stuck for about 19 hours without raising an error: `Communicate(..., receive_timeout=60)` only bounded the HTTP upgrade handshake, not the WebSocket reads that follow it. If the remote endpoint stopped sending frames without closing the TCP socket, `stream()`, `save()` and `stream_sync()` never returned.
+On 2026-11-29 `rany2/edge-tts` merged [PR #515](https://github.com/rany2/edge-tts/pull/515) (commit [`4e17d767`](https://github.com/rany2/edge-tts/commit/4e17d767ccf34d90e34db9b6a1aa7ac6c49b38b0)) and shipped it in [release 7.4.0](https://github.com/rany2/edge-tts/releases/tag/7.4.0) (with [7.4.1](https://github.com/rany2/edge-tts/releases/tag/7.4.1) following the same day). It fixes a bug we hit when a batch job using `edge-tts` stayed stuck for about 19 hours without raising an error: `Communicate(..., receive_timeout=60)` only bounded the HTTP upgrade handshake, not the WebSocket reads that follow it. If the remote endpoint stopped sending frames without closing the TCP socket, `stream()`, `save()` and `stream_sync()` never returned.
 
 ## Issue
 
@@ -63,15 +63,15 @@ def _ws_receive_timeout(receive_timeout: int) -> Dict[str, Any]:
     return {"receive_timeout": receive_timeout}
 ```
 
-`edge-tts` declares `aiohttp>=3.8.0,<4.0.0` in `setup.py`. `aiohttp` 3.11 introduced `ClientWSTimeout` and deprecated the `receive_timeout=` keyword argument on `ws_connect()`. Checking `hasattr(aiohttp, "ClientWSTimeout")` avoids deprecation warnings on `aiohttp` 3.11 and newer while preserving `aiohttp`'s default 10-second `ws_close` timeout, and keeps `receive_timeout=` working on 3.8 through 3.10.
+`edge-tts` declares `aiohttp>=3.8.0,<4.0.0`. `aiohttp` 3.11 introduced `ClientWSTimeout` and deprecated the `receive_timeout=` keyword argument on `ws_connect()`. Checking `hasattr(aiohttp, "ClientWSTimeout")` avoids deprecation warnings on `aiohttp` 3.11 and newer while preserving `aiohttp`'s default 10-second `ws_close` timeout, and keeps `receive_timeout=` working on 3.8 through 3.10. In the 7.4.0 module split ([#525](https://github.com/rany2/edge-tts/pull/525)), the helper moved to `edge_tts.network.ws_receive_timeout`.
 
-An earlier fix on `master` ([`bd44c1d`](https://github.com/rany2/edge-tts/commit/bd44c1d1aaebdc1db7f47456ee12431b42ec7cac), fixing #500) solved a related hang in `stream_sync()` where exceptions raised inside the worker thread were never queued to the consumer. That fix handles errors once `stream()` raises; #515 makes sure a stalled WebSocket raises `TimeoutError` in the first place.
+An earlier fix in the same release ([`bd44c1d`](https://github.com/rany2/edge-tts/commit/bd44c1d1aaebdc1db7f47456ee12431b42ec7cac), fixing #500) solved a related hang in `stream_sync()` where exceptions raised inside the worker thread were never queued to the consumer. That fix handles errors once `stream()` raises; #515 makes sure a stalled WebSocket raises `TimeoutError` in the first place.
 
-I originally opened this patch as [#486](https://github.com/rany2/edge-tts/pull/486) on 2026-09-29, closed it during a quiet spell, and reopened it rebased on 7.3.1 as [#515](https://github.com/rany2/edge-tts/pull/515) on 2026-11-06. `rany2` merged it on 2026-11-29.
+I originally opened this patch as [#486](https://github.com/rany2/edge-tts/pull/486) on 2026-09-29, closed it during a quiet spell, and reopened it rebased on 7.3.1 as [#515](https://github.com/rany2/edge-tts/pull/515) on 2026-11-06. `rany2` merged and released it in 7.4.0 on 2026-11-29.
 
 ## Verification
 
-I tested against a local `aiohttp.web` WebSocket server with `receive_timeout=3` and an outer 7-second guard so a hang does not block forever. On `edge-tts` 7.3.1 with `aiohttp` 3.14.5, before and after commit `4e17d767`:
+I tested against a local `aiohttp.web` WebSocket server with `receive_timeout=3` and an outer 7-second guard so a hang does not block forever. On `aiohttp` 3.14.5, comparing `edge-tts` 7.3.1 against 7.4.1:
 
 ```text
 [edge-tts 7.3.1, aiohttp 3.14.5, fix=absent, receive_timeout=3s]
@@ -79,7 +79,7 @@ I tested against a local `aiohttp.web` WebSocket server with `receive_timeout=3`
   silent-mid-stream     : HUNG (hit 7 s outer guard; 1 chunk)
   slow-alive            : ok (1 audio chunk, 4.01 s)
 
-[edge-tts 7.3.1, aiohttp 3.14.5, fix=present, receive_timeout=3s]
+[edge-tts 7.4.1, aiohttp 3.14.5, fix=present, receive_timeout=3s]
   silent-after-upgrade  : raised TimeoutError after 3.01 s (0 chunks)
   silent-mid-stream     : raised TimeoutError after 3.01 s (1 chunk)
   slow-alive            : ok (1 audio chunk, 4.01 s)
@@ -96,13 +96,7 @@ In the earlier version matrix from #486 (also with `receive_timeout=3`):
 
 `receive_timeout` is a per-frame read timeout, not a total wall-clock cap on the whole synthesis. The `slow-alive` test above takes 4.01 s with `receive_timeout=3` because each gap between frames is 2 s. If a server trickles frames indefinitely without ever closing, the stream stays open. Batch jobs that need a hard ceiling per utterance should still wrap `save()` or `stream()` in `asyncio.timeout(...)` or `asyncio.wait_for(...)`.
 
-As of 2026-11-29, the fix is on `master` and has not been cut to a PyPI release yet (7.3.1 is still the latest release). Until the next version is published, you can install from `master`:
-
-```bash
-pip install git+https://github.com/rany2/edge-tts.git@4e17d767ccf34d90e34db9b6a1aa7ac6c49b38b0
-```
-
-Or keep an outer `asyncio.timeout(...)` around `save()` and `stream()` on 7.3.1.
+Upgrade to 7.4.0 or newer (`pip install --upgrade edge-tts`; 7.4.1 also adds retries on early WebSocket closes). Note that 7.4.0 requires Python 3.9 or newer.
 
 ## Check it yourself
 
@@ -116,6 +110,7 @@ python3 verify_edge_tts_ws_timeout.py
 
 - [PR #515](https://github.com/rany2/edge-tts/pull/515), merged, 1 file, +19/-0
 - [Merge commit `4e17d767`](https://github.com/rany2/edge-tts/commit/4e17d767ccf34d90e34db9b6a1aa7ac6c49b38b0)
+- [edge-tts 7.4.0](https://github.com/rany2/edge-tts/releases/tag/7.4.0) and [7.4.1](https://github.com/rany2/edge-tts/releases/tag/7.4.1)
 - [PR #486](https://github.com/rany2/edge-tts/pull/486), earlier submission, closed
 - [Commit `bd44c1d`](https://github.com/rany2/edge-tts/commit/bd44c1d1aaebdc1db7f47456ee12431b42ec7cac), `stream_sync` error propagation fix
 - [edge-tts 7.3.1](https://github.com/rany2/edge-tts/releases/tag/7.3.1)

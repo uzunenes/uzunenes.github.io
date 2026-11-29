@@ -102,7 +102,7 @@ async def main() -> None:
     port = site._server.sockets[0].getsockname()[1]
     base_url = f"ws://127.0.0.1:{port}"
 
-    has_fix = hasattr(comm, "_ws_receive_timeout")
+    has_fix = hasattr(comm, "_ws_receive_timeout") or hasattr(comm, "ws_receive_timeout")
     print(
         f"[edge-tts {edge_tts.__version__}, aiohttp {aiohttp.__version__}, "
         f"fix={'present' if has_fix else 'absent'}, receive_timeout={RECEIVE_TIMEOUT}s]"
