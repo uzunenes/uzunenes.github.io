@@ -18,7 +18,7 @@ Senior software architect at Ford Otosan (Ford Motor Company joint venture) with
 *Ford Otosan (Ford Motor Company joint venture), Istanbul. Promoted from Senior Software Engineer in Aug 2026.* · Dec 2022 – Present
 
 - Designed and built the company's LLM gateway. It decides per request whether the data may leave the company: confidential code and documents go to open models on our own GPUs, the rest to Azure OpenAI. Access goes through Entra ID (OAuth2/OIDC).
-- Run the inference service for 250 developers and their coding agents on two H200 GPUs (SGLang with speculative decoding): about 25,000 requests a day with ~96K-token prompts, 2.4B prompt tokens a day of which 93% are served from the prefix cache, and p95 time to first token under 1 s. Code never leaves the network and there are no per-token API costs.
+- Run the inference service for 250 developers and their coding agents on two H200 GPUs (SGLang with speculative decoding): about 25,000 requests a day with ~96K-token prompts, 2.4B prompt tokens a day of which 93% are served from the prefix cache, and p95 time to first token under 1 s. Code never leaves the network, with no per-token API costs.
 - Run the Kubernetes GPU cluster across three sites in two countries (5 servers, 16 GPUs: 2× H200, 4× A100, 6× L40S, 4× V100) with Prometheus and Grafana monitoring. It hosts the internal chatbot (15,000 users), the coding models, LLM fine-tuning and the production vision models.
 - Turned MobileAI, our vision system in four plants, into a no-code platform where line engineers collect data, label and train models themselves. New models go live only after engineering review and are monitored for drift.
 - Lead technical direction for a team of 9. The team's work received 2 global Ford and 2 local Koç Group innovation awards.
@@ -70,7 +70,7 @@ github.com/uzunenes
 ## Publications and talks
 
 - *Autoencoder-based video anomaly detection.* 2nd International Conference of Engineering Sciences (ICES), Dec 2023.
-- Image analysis for the KE-BOT hair transplantation robot. IEEE Xplore, document [8719213](https://ieeexplore.ieee.org/document/8719213).
+- *Image analysis for the KE-BOT hair transplantation robot.* IEEE Xplore, document [8719213](https://ieeexplore.ieee.org/document/8719213).
 - *Multi-site Kubernetes for on-prem GPU workloads.* Talk at KCD Istanbul 2026 (Kubernetes Community Days, CNCF), Jul 2026.
 
 ## Awards
