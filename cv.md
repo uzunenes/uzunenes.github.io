@@ -6,16 +6,16 @@ permalink: /cv/
 
 **Senior Software Architect** · Istanbul, Türkiye · Open to relocation worldwide
 
-[Download PDF](/assets/enes-uzun-cv.pdf) · updated 29 Nov 2026
+[Download PDF](/assets/enes-uzun-cv.pdf) · updated 5 Dec 2026
 
 ## Summary
 
-Senior software architect at Ford Otosan (Ford Motor Company joint venture) with 8 years of production ML work. I work on the company's on-prem AI platform: the GPU cluster, the LLM serving that 250 developers and their coding agents use (about 25,000 requests a day on two H200s, 93% of prompt tokens served from the prefix cache), and the internal chatbot for 15,000 employees. Before that I built real-time computer vision systems in C/C++ that run in four car plants, analysing 250+ camera streams in real time. My recent open-source work is bug reports and root-cause analysis for self-hosted LLMs in SGLang, Hugging Face TRL and jcode.
+Senior software architect at Ford Otosan (Ford Motor Company joint venture) with 8 years in production ML. I build and run the company's on-prem AI platform: a multi-site Kubernetes GPU cluster, self-hosted LLM serving for 250 developers' coding agents, and an internal chatbot for 15,000 employees. Earlier I built real-time C/C++ computer vision systems deployed across four car plants. In open source I contribute upstream bug fixes and production root-cause analysis to Ultralytics YOLO, Hugging Face TRL and SGLang.
 
 ## Experience
 
 ### Senior Software Architect
-*Ford Otosan (Ford Motor Company joint venture), Istanbul. Senior Software Engineer from Dec 2022 to Aug 2026.* · Aug 2026 – Present
+*Ford Otosan (Ford Motor Company joint venture), Istanbul. Promoted from Senior Software Engineer in Aug 2026.* · Dec 2022 – Present
 
 - Designed and built the company's LLM gateway. It decides per request whether the data may leave the company: confidential code and documents go to open models on our own GPUs, the rest to Azure OpenAI. Access goes through Entra ID (OAuth2/OIDC).
 - Run the inference service for 250 developers and their coding agents on two H200 GPUs (SGLang with speculative decoding): about 25,000 requests a day with ~96K-token prompts, 2.4B prompt tokens a day of which 93% are served from the prefix cache, and p95 time to first token under 1 s. Code never leaves the network and there are no per-token API costs.
@@ -37,10 +37,11 @@ Senior software architect at Ford Otosan (Ford Motor Company joint venture) with
 
 ## Open source
 
-### edge-tts
-*[PR #515](https://github.com/rany2/edge-tts/pull/515), merged in release 7.4.0* · Nov 2026
+### Ultralytics YOLO
+*[PR #27508](https://github.com/ultralytics/ultralytics/pull/27508) (v8.4.226) and [PR #20553](https://github.com/ultralytics/ultralytics/pull/20553) (v8.3.131)* · May 2025 – Dec 2026
 
-- Fixed an indefinite WebSocket read hang where `receive_timeout` only bounded the HTTP upgrade handshake on aiohttp 3.10+. Passed the timeout to `ws_connect()` (`ClientWSTimeout` on 3.11+, `receive_timeout=` on 3.8–3.10), verified across aiohttp 3.9–3.14 ([write-up](https://uzunenes.com/2026/11/29/edge-tts-websocket-receive-timeout.html)).
+- Fixed training dataset verification so valid JPEGs with trailing bytes are preserved instead of re-encoded in place.
+- Co-authored, with three others, the official YOLO11 example for Triton Inference Server in C++: gRPC client, FP16 preprocessing, NMS, CMake build.
 
 ### Hugging Face TRL
 *[Issue #7449](https://github.com/huggingface/trl/issues/7449); fix merged as [PR #7463](https://github.com/huggingface/trl/pull/7463)* · Sep – Oct 2026
@@ -52,23 +53,11 @@ Senior software architect at Ford Otosan (Ford Motor Company joint venture) with
 
 - Reported a production failure on v0.5.17 (DeepSeek-V4-Flash, 2× H200): after a streaming client disconnected, an orphan request flooded the logs, the detokenizer stopped responding and Kubernetes restarted the server. After the upstream fix, confirmed on v0.5.20 with about 28 hours and 45,000 production requests and controlled disconnect tests that it no longer occurs.
 
-### jcode, an agentic coding CLI in Rust
-*3 bugs reported and root-caused, all fixed upstream* · Aug 2026
-
-- Agents on self-hosted models (vLLM, SGLang, Ollama) stalled after context compaction. Traced it to custom providers being routed through the OpenRouter runtime, which dropped orphaned tool outputs ([#908](https://github.com/1jehuang/jcode/issues/908)).
-- Models without a declared `input` list were treated as image-capable, causing an unrecoverable HTTP 400 loop. Isolated it with an A/B matrix; the text-only default I proposed was adopted ([#847](https://github.com/1jehuang/jcode/issues/847)).
-
-### Ultralytics YOLO
-*[PR #20553](https://github.com/ultralytics/ultralytics/pull/20553), merged in release 8.3.131* · May 2025
-
-- Co-authored, with three others, the official YOLO11 example for Triton Inference Server in C++: gRPC client, FP16 preprocessing, NMS, CMake build.
-
 ### Own projects
 github.com/uzunenes
 
-- [triton-server-hpa](https://github.com/uzunenes/triton-server-hpa): scales Triton on Kubernetes by GPU utilisation (DCGM metrics, Prometheus adapter, HPA), with GPU time-slicing so it runs on one GPU.
+- [triton-server-hpa](https://github.com/uzunenes/triton-server-hpa): scales Triton on Kubernetes by GPU utilization (DCGM metrics, Prometheus adapter, HPA), with GPU time-slicing so it runs on one GPU.
 - [k8s-ai-stack](https://github.com/uzunenes/k8s-ai-stack): self-hosted LLM stack on Kubernetes with vLLM, Ollama and OpenWebUI (OAuth2), plus throughput benchmarks.
-- [puci](https://github.com/uzunenes/puci): small AI coding-agent harness in C17; about 100 kB per session, runs 1,000 agents on one `poll()` loop for evaluation.
 
 ## Skills
 
